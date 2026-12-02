@@ -1,0 +1,74 @@
+name: Release
+description: >-
+  Version a repository from its conventional commits, create the tag, and
+  publish a GitHub Release with a written note. The GitHub counterpart of the
+  Relax GitLab `release` template: no Vault, no Slack, no model call.
+author: mpvii
+branding:
+  icon: tag
+  color: blue
+
+inputs:
+  bump:
+    description: >-
+      Force the bump: none, patch, minor, major, or an exact tag such as
+      v1.2.3. Empty derives it from the commits since the last tag.
+    required: false
+    default: ""
+  tag_prefix:
+    description: Prefix for derived tags.
+    required: false
+    default: "v"
+  pre_1_0:
+    description: >-
+      Before 1.0, treat a breaking change as a minor bump rather than a major
+      one.
+    required: false
+    default: "true"
+  initial_version:
+    description: >-
+      The version to use for the first release, before any tag exists. Ignored
+      once the repository has a tag.
+    required: false
+    default: ""
+  template_file:
+    description: >-
+      The file this repository ships to consumers, for example action.yml.
+      Setting it makes the note tell consumers to re-pin. Leave empty for a
+      repository that only releases a tag.
+    required: false
+    default: ""
+  distribution:
+    description: >-
+      Override the detected distribution: ci-template, chart, or tag. Empty
+      reads the evidence.
+    required: false
+    default: ""
+
+outputs:
+  tag:
+    description: The tag this run planned or published.
+    value: ${{ steps.release.outputs.tag }}
+  released:
+    description: "true when this run created a Release, false otherwise."
+    value: ${{ steps.release.outputs.released }}
+  release_url:
+    description: The GitHub Release URL, when one was created.
+    value: ${{ steps.release.outputs.release_url }}
+
+runs:
+  using: composite
+  steps:
+    - id: release
+      shell: bash
+      run: python3 "$GITHUB_ACTION_PATH/scripts/github_release.py"
+      env:
+        RELEASE_BUMP: ${{ inputs.bump }}
+        RELEASE_TAG_PREFIX: ${{ inputs.tag_prefix }}
+        RELEASE_PRE_1_0: ${{ inputs.pre_1_0 }}
+        RELEASE_INITIAL_VERSION: ${{ inputs.initial_version }}
+        RELEASE_TEMPLATE_FILE: ${{ inputs.template_file }}
+        RELEASE_DISTRIBUTION: ${{ inputs.distribution }}
+        DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        GH_TOKEN: ${{ github.token }}
+        GITHUB_TOKEN: ${{ github.token }}
