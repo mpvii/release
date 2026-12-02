@@ -186,8 +186,9 @@ python3 -m py_compile scripts/*.py
 ```
 
 The repository releases itself with its own action: `.github/workflows/release.yml`
-runs the working-tree copy on a pull request and the tagged copy on `main`. The
-first release is pinned by `initial_version: v1.0.0`.
+runs the working-tree copy on a pull request and on `main`, so a change to the
+action is exercised before it is tagged. The first release is pinned by
+`initial_version: v1.0.0`.
 
 ## License
 
